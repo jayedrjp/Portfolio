@@ -400,6 +400,21 @@ const revealObserver = new IntersectionObserver(
     entries.forEach((entry) => {
       if (entry.isIntersecting) {
         entry.target.classList.add("in");
+        if (
+          entry.target.classList.contains("project-card") &&
+          entry.target.closest("#projects")
+        ) {
+          const delaySteps =
+            parseFloat(
+              getComputedStyle(entry.target).getPropertyValue("--delay"),
+            ) || 0;
+          setTimeout(
+            () => {
+              entry.target.classList.add("card-revealed");
+            },
+            Math.round(delaySteps * 120 + 700),
+          );
+        }
         revealObserver.unobserve(entry.target);
       }
     });
@@ -531,6 +546,62 @@ if (submitBtn) {
   });
 }
 
+
+// ===== FEATURED PROJECTS GLASS SHINE =====
+const projectCards = document.querySelectorAll("#projects .project-card");
+if (projectCards.length) {
+  const prefersReducedMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)",
+  ).matches;
+
+  projectCards.forEach((card) => {
+    let rafId = 0;
+    let touchTimer = 0;
+
+    card.addEventListener("pointermove", (e) => {
+      if (e.pointerType === "touch" || prefersReducedMotion) return;
+      const rect = card.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(() => {
+        card.style.setProperty("--shine-x", `${x}px`);
+        card.style.setProperty("--shine-y", `${y}px`);
+      });
+    });
+
+    card.addEventListener("pointerleave", () => {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+      if (card.classList.contains("in")) {
+        card.classList.add("card-revealed");
+      }
+    });
+
+    card.addEventListener(
+      "pointerdown",
+      (e) => {
+        if (e.pointerType !== "touch") return;
+        const rect = card.getBoundingClientRect();
+        card.style.setProperty("--shine-x", `${e.clientX - rect.left}px`);
+        card.style.setProperty("--shine-y", `${e.clientY - rect.top}px`);
+
+        clearTimeout(touchTimer);
+        card.classList.remove("shine-active");
+        void card.offsetWidth;
+        card.classList.add("shine-active");
+
+        touchTimer = setTimeout(() => {
+          card.classList.remove("shine-active");
+        }, 1550);
+      },
+      { passive: true },
+    );
+  });
+}
 
 // ===== REDUCE MOTION =====
 if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {

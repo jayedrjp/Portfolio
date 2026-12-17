@@ -1109,6 +1109,8 @@ h1.font-display {
 
 /* ===== PROJECTS ===== */
 .project-card {
+  position: relative;
+  isolation: isolate;
   background: var(--bg-2);
   border: 1px solid var(--border);
   border-radius: 1.25rem;
@@ -1123,6 +1125,135 @@ h1.font-display {
   border-color: rgba(99, 102, 241, 0.3);
   transform: translateY(-3px);
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.15);
+}
+
+/* Featured Projects interactive glass shine */
+#projects .project-card {
+  --shine-edge: rgba(255, 255, 255, 0.03);
+  --shine-mid: rgba(255, 255, 255, 0.14);
+  --shine-core: rgba(255, 255, 255, 0.22);
+  --shine-trail: rgba(255, 255, 255, 0.08);
+  --shine-spot: rgba(255, 255, 255, 0.085);
+  --shine-spot-mid: rgba(255, 255, 255, 0.025);
+  --hover-shadow: 0 14px 30px rgba(0, 0, 0, 0.18);
+}
+.light #projects .project-card {
+  --shine-edge: rgba(255, 255, 255, 0.08);
+  --shine-mid: rgba(255, 255, 255, 0.34);
+  --shine-core: rgba(255, 255, 255, 0.56);
+  --shine-trail: rgba(255, 255, 255, 0.2);
+  --shine-spot: rgba(255, 255, 255, 0.3);
+  --shine-spot-mid: rgba(255, 255, 255, 0.1);
+  --hover-shadow: 0 14px 30px rgba(15, 23, 42, 0.1);
+}
+#projects .project-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    460px circle at var(--shine-x, 50%) var(--shine-y, 25%),
+    var(--shine-spot),
+    var(--shine-spot-mid) 42%,
+    transparent 70%
+  );
+  opacity: 0;
+  pointer-events: none;
+  z-index: 2;
+  transition: opacity 0.5s ease-in-out;
+}
+#projects .project-card::after {
+  content: "";
+  position: absolute;
+  top: -35%;
+  left: -115%;
+  width: 65%;
+  height: 170%;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    var(--shine-edge) 26%,
+    var(--shine-mid) 46%,
+    var(--shine-core) 50%,
+    var(--shine-trail) 58%,
+    var(--shine-edge) 76%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  transform: translate3d(0, 0, 0) skewX(-24deg);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 3;
+  transition:
+    opacity 0.45s ease-in-out,
+    transform 0s linear 0.45s;
+}
+#projects .project-card.in.card-revealed,
+#projects .project-card:not(.reveal-up) {
+  transition:
+    border-color 0.35s ease,
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.35s ease;
+  transition-delay: 0s;
+}
+@media (hover: hover) {
+  #projects .project-card.in:hover,
+  #projects .project-card:not(.reveal-up):hover {
+    border-color: rgba(99, 102, 241, 0.35);
+    transform: translateY(-4px);
+    box-shadow: var(--hover-shadow);
+    transition:
+      border-color 0.35s ease,
+      transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.35s ease;
+    transition-delay: 0s;
+  }
+  #projects .project-card:hover::before {
+    opacity: 1;
+  }
+  #projects .project-card:hover::after {
+    opacity: 1;
+    will-change: transform, opacity;
+    transform: translate3d(410%, 0, 0) skewX(-24deg);
+    transition:
+      transform 1.5s ease-in-out,
+      opacity 0.5s ease-in-out;
+  }
+}
+#projects .project-card.in.shine-active,
+#projects .project-card:not(.reveal-up).shine-active {
+  border-color: rgba(99, 102, 241, 0.35);
+  transform: translateY(-4px);
+  box-shadow: var(--hover-shadow);
+  transition:
+    border-color 0.35s ease,
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.35s ease;
+  transition-delay: 0s;
+}
+#projects .project-card.shine-active::before {
+  opacity: 1;
+}
+#projects .project-card.shine-active::after {
+  opacity: 1;
+  will-change: transform, opacity;
+  transform: translate3d(410%, 0, 0) skewX(-24deg);
+  transition:
+    transform 1.5s ease-in-out,
+    opacity 0.5s ease-in-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  #projects .project-card.in:hover,
+  #projects .project-card:not(.reveal-up):hover,
+  #projects .project-card.in.shine-active,
+  #projects .project-card:not(.reveal-up).shine-active {
+    transform: none;
+  }
+  #projects .project-card::after {
+    display: none;
+  }
+  #projects .project-card::before {
+    transition: opacity 0.2s ease;
+  }
 }
 .project-img-wrap {
   position: relative;

@@ -401,8 +401,12 @@ const revealObserver = new IntersectionObserver(
       if (entry.isIntersecting) {
         entry.target.classList.add("in");
         if (
-          entry.target.classList.contains("project-card") &&
-          entry.target.closest("#projects")
+          (entry.target.classList.contains("project-card") &&
+            entry.target.closest("#projects")) ||
+          (entry.target.classList.contains("skill-category") &&
+            entry.target.closest("#skills")) ||
+          (entry.target.classList.contains("service-card") &&
+            entry.target.closest("#services"))
         ) {
           const delaySteps =
             parseFloat(
@@ -546,6 +550,45 @@ if (submitBtn) {
   });
 }
 
+
+// ===== HOVER.DEV CARD INTERACTIONS (SKILLS & SERVICES) =====
+function initHoverDevCards(selector, activeClass) {
+  const cards = document.querySelectorAll(selector);
+  if (!cards.length) return;
+
+  cards.forEach((card) => {
+    card.addEventListener("pointerleave", () => {
+      if (card.classList.contains("in")) {
+        card.classList.add("card-revealed");
+      }
+    });
+
+    card.addEventListener(
+      "pointerdown",
+      (e) => {
+        if (e.pointerType !== "touch") return;
+        const wasActive = card.classList.contains(activeClass);
+        cards.forEach((c) => c.classList.remove(activeClass));
+        if (!wasActive) card.classList.add(activeClass);
+      },
+      { passive: true },
+    );
+  });
+
+  document.addEventListener(
+    "pointerdown",
+    (e) => {
+      if (e.pointerType !== "touch") return;
+      if (!e.target.closest(selector)) {
+        cards.forEach((c) => c.classList.remove(activeClass));
+      }
+    },
+    { passive: true },
+  );
+}
+
+initHoverDevCards("#skills .skill-category", "skill-active");
+initHoverDevCards("#services .service-card", "service-active");
 
 // ===== FEATURED PROJECTS GLASS SHINE =====
 const projectCards = document.querySelectorAll("#projects .project-card");

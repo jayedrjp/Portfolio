@@ -1941,3 +1941,198 @@ h1.font-display {
   opacity: 0.06;
 }
 
+/* ===== FLOATING CONTACT WIDGET ===== */
+/* Visual tokens are centralized here for easy icon/style updates */
+.floating-contact {
+  --fc-offset-right: 1.5rem;
+  --fc-offset-bottom: 1.5rem;
+  --fc-gap: 0.75rem;
+  --fc-trigger-size: 52px;
+  --fc-trigger-radius: 9999px;
+  --fc-trigger-bg: #009eff;
+  --fc-trigger-bg-hover: #008ce6;
+  --fc-trigger-color: #ffffff;
+  --fc-trigger-shadow: 0 8px 20px rgba(0, 158, 255, 0.28);
+  --fc-trigger-shadow-hover: 0 10px 24px rgba(0, 158, 255, 0.36);
+  --fc-item-size: 44px;
+  --fc-item-radius: 9999px;
+  --fc-item-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+  --fc-item-shadow-hover: 0 8px 20px rgba(0, 0, 0, 0.24);
+  --fc-whatsapp-bg: #25d366;
+  --fc-whatsapp-bg-hover: #20bd5a;
+  --fc-phone-bg: #0ea5e9;
+  --fc-phone-bg-hover: #0284c7;
+  --fc-linkedin-bg: #0a66c2;
+  --fc-linkedin-bg-hover: #0958a8;
+
+  position: fixed;
+  right: var(--fc-offset-right);
+  bottom: var(--fc-offset-bottom);
+  z-index: 45;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.fc-menu {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--fc-gap);
+  padding-bottom: var(--fc-gap);
+  pointer-events: none;
+  visibility: hidden;
+  transition: visibility 0s linear 0.25s;
+}
+.floating-contact.is-open .fc-menu {
+  pointer-events: auto;
+  visibility: visible;
+  transition: visibility 0s;
+}
+.fc-item {
+  position: relative;
+  width: var(--fc-item-size);
+  height: var(--fc-item-size);
+  border-radius: var(--fc-item-radius);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  box-shadow: var(--fc-item-shadow);
+  opacity: 0;
+  transform: translateY(12px) scale(0.82);
+  transition:
+    opacity 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+.fc-item:nth-child(1) {
+  transition-delay: 0.07s, 0.07s, 0s, 0s;
+}
+.fc-item:nth-child(2) {
+  transition-delay: 0.035s, 0.035s, 0s, 0s;
+}
+.fc-item:nth-child(3) {
+  transition-delay: 0s, 0s, 0s, 0s;
+}
+.floating-contact.is-open .fc-item {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+.floating-contact.is-open .fc-item:nth-child(3) {
+  transition-delay: 0s, 0s, 0s, 0s;
+}
+.floating-contact.is-open .fc-item:nth-child(2) {
+  transition-delay: 0.05s, 0.05s, 0s, 0s;
+}
+.floating-contact.is-open .fc-item:nth-child(1) {
+  transition-delay: 0.1s, 0.1s, 0s, 0s;
+}
+.fc-whatsapp {
+  background-color: var(--fc-whatsapp-bg);
+}
+.fc-whatsapp:hover,
+.fc-whatsapp:focus-visible {
+  background-color: var(--fc-whatsapp-bg-hover);
+}
+.fc-phone {
+  background-color: var(--fc-phone-bg);
+}
+.fc-phone:hover,
+.fc-phone:focus-visible {
+  background-color: var(--fc-phone-bg-hover);
+}
+.fc-linkedin {
+  background-color: var(--fc-linkedin-bg);
+}
+.fc-linkedin:hover,
+.fc-linkedin:focus-visible {
+  background-color: var(--fc-linkedin-bg-hover);
+}
+.fc-item:hover,
+.fc-item:focus-visible {
+  transform: translateY(-2px) scale(1.06);
+  box-shadow: var(--fc-item-shadow-hover);
+  outline: none;
+}
+.fc-tooltip {
+  position: absolute;
+  right: calc(100% + 10px);
+  top: 50%;
+  transform: translateY(-50%) translateX(4px);
+  padding: 0.25rem 0.625rem;
+  border-radius: 0.5rem;
+  background: var(--bg-3);
+  color: var(--text);
+  border: 1px solid var(--border);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+  font-family: "Inter", sans-serif;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.18s ease,
+    transform 0.18s ease;
+}
+@media (hover: hover) {
+  .fc-item:hover .fc-tooltip {
+    opacity: 1;
+    transform: translateY(-50%) translateX(0);
+  }
+}
+.fc-item:focus-visible .fc-tooltip {
+  opacity: 1;
+  transform: translateY(-50%) translateX(0);
+}
+.fc-trigger {
+  width: var(--fc-trigger-size);
+  height: var(--fc-trigger-size);
+  border-radius: var(--fc-trigger-radius);
+  background: var(--fc-trigger-bg);
+  color: var(--fc-trigger-color);
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--fc-trigger-shadow);
+  transition:
+    background-color 0.2s ease,
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.2s ease;
+}
+.fc-trigger:hover,
+.fc-trigger:focus-visible {
+  background: var(--fc-trigger-bg-hover);
+  transform: scale(1.06);
+  box-shadow: var(--fc-trigger-shadow-hover);
+  outline: none;
+}
+.fc-trigger svg {
+  width: 28px;
+  height: 28px;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.floating-contact.is-open .fc-trigger svg {
+  transform: scale(0.94);
+}
+@media (max-width: 639px) {
+  .floating-contact {
+    --fc-offset-right: 1rem;
+    --fc-offset-bottom: 1rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fc-item,
+  .fc-trigger,
+  .fc-trigger svg,
+  .fc-tooltip {
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+}
+

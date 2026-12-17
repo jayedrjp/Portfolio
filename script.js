@@ -661,5 +661,152 @@ if (backToTop) {
   });
 }
 
+// ===== FLOATING CONTACT WIDGET =====
+// Swap icons/links in FLOATING_CONTACT_CONFIG without modifying interaction logic.
+const FLOATING_CONTACT_CONFIG = {
+  triggerIcon: `
+    <svg fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M6.7 6.5h10.6A2.2 2.2 0 0 1 19.5 8.7v4.6a2.2 2.2 0 0 1-2.2 2.2h-5.6L8.4 18.9v-3.4H6.7a2.2 2.2 0 0 1-2.2-2.2V8.7a2.2 2.2 0 0 1 2.2-2.2Z" />
+    </svg>
+  `,
+  items: [
+    {
+      className: "fc-whatsapp",
+      label: "WhatsApp",
+      ariaLabel: "WhatsApp",
+      href: "https://wa.me/8801832377654",
+      external: true,
+      icon: `
+        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.375c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.813 14.125c-.25.703-1.438 1.344-2 1.422-.531.078-1.203.109-1.938-.125-.453-.141-1.031-.328-1.766-.656-3.094-1.344-5.109-4.469-5.266-4.672-.156-.203-1.266-1.688-1.266-3.219s.797-2.281 1.078-2.594c.281-.313.609-.391.813-.391.203 0 .406 0 .578.016.188.016.438-.078.688.516.25.609.859 2.094.938 2.25.078.156.125.344.016.547-.109.203-.156.344-.313.531-.156.188-.328.422-.469.563-.156.156-.313.328-.141.641.172.313.781 1.297 1.688 2.109 1.156 1.031 2.141 1.359 2.453 1.516.313.156.484.125.672-.078.188-.203.766-.891.969-1.203.203-.313.406-.266.688-.156.281.109 1.781.844 2.094 1 .313.156.516.234.594.359.078.125.078.734-.172 1.438z" />
+        </svg>
+      `,
+    },
+    {
+      className: "fc-phone",
+      label: "Call",
+      ariaLabel: "Call +880 1832-377654",
+      href: "tel:+8801832377654",
+      external: false,
+      icon: `
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+        </svg>
+      `,
+    },
+    {
+      className: "fc-linkedin",
+      label: "LinkedIn",
+      ariaLabel: "LinkedIn",
+      href: "https://linkedin.com/in/jayedrjp",
+      external: true,
+      icon: `
+        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
+        </svg>
+      `,
+    },
+  ],
+};
+
+(function initFloatingContact() {
+  if (document.getElementById("floatingContact")) return;
+
+  const widget = document.createElement("div");
+  widget.className = "floating-contact";
+  widget.id = "floatingContact";
+
+  const itemsMarkup = FLOATING_CONTACT_CONFIG.items
+    .map(
+      (item) => `
+        <a
+          href="${item.href}"
+          ${item.external ? 'target="_blank" rel="noopener noreferrer"' : ""}
+          class="fc-item ${item.className}"
+          aria-label="${item.ariaLabel}"
+          role="menuitem"
+        >
+          <span class="fc-tooltip">${item.label}</span>
+          ${item.icon}
+        </a>
+      `,
+    )
+    .join("");
+
+  widget.innerHTML = `
+    <div class="fc-menu" id="fcMenu" role="menu" aria-label="Quick contact options">
+      ${itemsMarkup}
+    </div>
+    <button
+      type="button"
+      class="fc-trigger"
+      aria-label="Open contact options"
+      aria-expanded="false"
+      aria-controls="fcMenu"
+    >
+      ${FLOATING_CONTACT_CONFIG.triggerIcon}
+    </button>
+  `;
+
+  document.body.appendChild(widget);
+
+  const trigger = widget.querySelector(".fc-trigger");
+  let lastPointerType = "";
+
+  function setOpen(open) {
+    widget.classList.toggle("is-open", open);
+    trigger.setAttribute("aria-expanded", open ? "true" : "false");
+    trigger.setAttribute(
+      "aria-label",
+      open ? "Close contact options" : "Open contact options",
+    );
+  }
+
+  trigger.addEventListener("pointerenter", (e) => {
+    if (e.pointerType !== "touch") {
+      setOpen(true);
+    }
+  });
+
+  widget.addEventListener("pointerleave", (e) => {
+    if (e.pointerType !== "touch") {
+      setOpen(false);
+    }
+  });
+
+  trigger.addEventListener("pointerdown", (e) => {
+    lastPointerType = e.pointerType;
+  });
+
+  trigger.addEventListener("click", (e) => {
+    if (lastPointerType === "mouse" && e.detail > 0) return;
+    setOpen(!widget.classList.contains("is-open"));
+    lastPointerType = "";
+  });
+
+  widget.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && widget.classList.contains("is-open")) {
+      setOpen(false);
+      trigger.focus();
+    }
+  });
+
+  widget.addEventListener("focusout", (e) => {
+    if (!widget.contains(e.relatedTarget)) {
+      setOpen(false);
+    }
+  });
+
+  document.addEventListener(
+    "pointerdown",
+    (e) => {
+      if (!widget.contains(e.target) && widget.classList.contains("is-open")) {
+        setOpen(false);
+      }
+    },
+    { passive: true },
+  );
+})();
+
 // Init nav state
 updateActiveNav();

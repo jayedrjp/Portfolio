@@ -171,9 +171,7 @@
 
 // ===== THEME TOGGLE =====
 const htmlEl = document.documentElement;
-const themeToggle = document.getElementById("themeToggle");
-const sunIcon = document.getElementById("sunIcon");
-const moonIcon = document.getElementById("moonIcon");
+const themeSwitchInput = document.getElementById("themeSwitchInput");
 
 function setTheme(dark) {
   htmlEl.style.colorScheme = dark ? "dark" : "light";
@@ -181,13 +179,17 @@ function setTheme(dark) {
   if (dark) {
     htmlEl.classList.add("dark");
     htmlEl.classList.remove("light");
-    if (sunIcon) sunIcon.classList.add("hidden");
-    if (moonIcon) moonIcon.classList.remove("hidden");
   } else {
     htmlEl.classList.remove("dark");
     htmlEl.classList.add("light");
-    if (moonIcon) moonIcon.classList.add("hidden");
-    if (sunIcon) sunIcon.classList.remove("hidden");
+  }
+
+  if (themeSwitchInput) {
+    themeSwitchInput.checked = Boolean(dark);
+    themeSwitchInput.setAttribute(
+      "aria-label",
+      dark ? "Switch to light mode" : "Switch to dark mode",
+    );
   }
 
   localStorage.setItem("arj-theme", dark ? "dark" : "light");
@@ -196,10 +198,17 @@ function setTheme(dark) {
 const saved = localStorage.getItem("arj-theme");
 setTheme(saved === "dark");
 
-if (themeToggle) {
-  themeToggle.addEventListener("click", () => {
-    const isDark = htmlEl.classList.contains("dark");
-    setTheme(!isDark);
+if (themeSwitchInput) {
+  themeSwitchInput.addEventListener("change", (e) => {
+    setTheme(e.target.checked);
+  });
+
+  themeSwitchInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      themeSwitchInput.checked = !themeSwitchInput.checked;
+      setTheme(themeSwitchInput.checked);
+    }
   });
 }
 
@@ -600,6 +609,20 @@ if (projectCards.length) {
   projectCards.forEach((card) => {
     let rafId = 0;
     let touchTimer = 0;
+    let lastLeaveTime = 0;
+
+    card.addEventListener("pointerenter", (e) => {
+      if (e.pointerType === "touch" || prefersReducedMotion) return;
+      const rect = card.getBoundingClientRect();
+      card.style.setProperty("--shine-x", `${e.clientX - rect.left}px`);
+      card.style.setProperty("--shine-y", `${e.clientY - rect.top}px`);
+
+      if (performance.now() - lastLeaveTime < 320) {
+        card.classList.add("shine-reset");
+        void card.offsetWidth;
+        card.classList.remove("shine-reset");
+      }
+    });
 
     card.addEventListener("pointermove", (e) => {
       if (e.pointerType === "touch" || prefersReducedMotion) return;
@@ -615,6 +638,7 @@ if (projectCards.length) {
     });
 
     card.addEventListener("pointerleave", () => {
+      lastLeaveTime = performance.now();
       if (rafId) {
         cancelAnimationFrame(rafId);
         rafId = 0;
@@ -639,7 +663,7 @@ if (projectCards.length) {
 
         touchTimer = setTimeout(() => {
           card.classList.remove("shine-active");
-        }, 1550);
+        }, 1200);
       },
       { passive: true },
     );

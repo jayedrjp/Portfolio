@@ -1205,30 +1205,91 @@ a.btn-primary:focus-visible svg {
   transform: translateY(-1px);
   box-shadow: 0 2px 8px rgba(99, 102, 241, 0.15);
 }
-.social-icon {
-  display: flex;
+.social-icon,
+.footer .social-icon-lg {
+  position: relative;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 38px;
-  height: 38px;
-  border-radius: 0.5rem;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid var(--border);
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
   color: var(--text-muted);
   text-decoration: none;
   transition:
-    color 0.2s ease,
-    background 0.2s ease,
-    border-color 0.2s ease,
-    transform 0.2s ease,
-    box-shadow 0.2s ease;
+    color 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.social-icon:hover {
-  color: var(--text);
-  background: rgba(99, 102, 241, 0.12);
-  border-color: rgba(99, 102, 241, 0.35);
-  transform: translateY(-1px);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+.footer .social-icon-lg {
+  width: 30px;
+  height: 30px;
+}
+.social-icon .social-svg-wrap,
+.footer .social-icon-lg .social-svg-wrap {
+  position: relative;
+  width: 20px;
+  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.footer .social-icon-lg .social-svg-wrap {
+  width: 21px;
+  height: 21px;
+}
+.social-svg-outline,
+.social-svg-fill {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transition:
+    opacity 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.social-svg-outline {
+  opacity: 1;
+  transform: scale(1);
+}
+.social-svg-fill {
+  opacity: 0;
+  transform: scale(0.92);
+}
+.social-icon:hover,
+.social-icon:focus-visible,
+.footer .social-icon-lg:hover,
+.footer .social-icon-lg:focus-visible {
+  color: var(--accent);
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  transform: scale(1.12);
+  outline: none;
+}
+.social-icon:hover .social-svg-outline,
+.social-icon:focus-visible .social-svg-outline,
+.footer .social-icon-lg:hover .social-svg-outline,
+.footer .social-icon-lg:focus-visible .social-svg-outline {
+  opacity: 0;
+}
+.social-icon:hover .social-svg-fill,
+.social-icon:focus-visible .social-svg-fill,
+.footer .social-icon-lg:hover .social-svg-fill,
+.footer .social-icon-lg:focus-visible .social-svg-fill {
+  opacity: 1;
+  transform: scale(1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .social-icon,
+  .footer .social-icon-lg,
+  .social-svg-outline,
+  .social-svg-fill {
+    transition-duration: 0.01ms;
+  }
 }
 .social-line {
   flex: 1;
@@ -1756,13 +1817,11 @@ a.btn-primary:focus-visible svg {
   border-radius: 1.25rem;
   overflow: hidden;
   transition:
-    border-color 0.25s ease,
     transform 0.25s ease,
     box-shadow 0.25s ease;
   animation-delay: calc(var(--delay) * 0.1s);
 }
 .project-card:hover {
-  border-color: rgba(99, 102, 241, 0.3);
   transform: translateY(-3px);
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.15);
 }
@@ -1836,7 +1895,6 @@ a.btn-primary:focus-visible svg {
 #projects .project-card.in.card-revealed,
 #projects .project-card:not(.reveal-up) {
   transition:
-    border-color 0.35s ease,
     transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 0.35s ease;
   transition-delay: 0s;
@@ -1844,11 +1902,9 @@ a.btn-primary:focus-visible svg {
 @media (hover: hover) {
   #projects .project-card.in:hover,
   #projects .project-card:not(.reveal-up):hover {
-    border-color: rgba(99, 102, 241, 0.35);
     transform: translateY(-4px);
     box-shadow: var(--hover-shadow);
     transition:
-      border-color 0.35s ease,
       transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
       box-shadow 0.35s ease;
     transition-delay: 0s;
@@ -1870,11 +1926,9 @@ a.btn-primary:focus-visible svg {
 }
 #projects .project-card.in.shine-active,
 #projects .project-card:not(.reveal-up).shine-active {
-  border-color: rgba(99, 102, 241, 0.35);
   transform: translateY(-4px);
   box-shadow: var(--hover-shadow);
   transition:
-    border-color 0.35s ease,
     transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 0.35s ease;
   transition-delay: 0s;
@@ -2001,19 +2055,55 @@ a.btn-primary:focus-visible svg {
   margin-bottom: 1rem;
 }
 .project-tags {
+  --tech-php: #8892bf;
+  --tech-mysql: #4ea1d3;
+  --tech-react: #61dafb;
   display: flex;
   flex-wrap: wrap;
-  gap: 0.375rem;
+  align-items: center;
+  gap: 0.75rem 0.95rem;
+}
+.light .project-tags {
+  --tech-php: #777bb4;
+  --tech-mysql: #00758f;
+  --tech-react: #0284c7;
 }
 .project-tag {
-  padding: 0.25rem 0.625rem;
-  border-radius: 0.375rem;
-  background: rgba(99, 102, 241, 0.08);
-  border: 1px solid rgba(99, 102, 241, 0.15);
-  font-size: 0.6875rem;
-  font-family: "JetBrains Mono", monospace;
-  color: #818cf8;
-  font-weight: 500;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  border: none;
+  cursor: default;
+  transition:
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.22s ease;
+}
+.project-tag-icon {
+  width: 21px;
+  height: 21px;
+  flex-shrink: 0;
+  display: block;
+}
+.project-tag-icon--nextjs {
+  border-radius: 50%;
+  object-fit: contain;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16);
+}
+.light .project-tag-icon--nextjs {
+  box-shadow: none;
+}
+.project-card .project-tag:hover {
+  transform: scale(1.15);
+  filter: brightness(1.08);
+}
+@media (prefers-reduced-motion: reduce) {
+  .project-tag {
+    transition-duration: 0.01ms;
+  }
 }
 .project-card-more {
   background: var(--bg-2);
@@ -2035,6 +2125,114 @@ a.btn-primary:focus-visible svg {
   background: rgba(99, 102, 241, 0.03);
   transform: translateY(-2px);
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+}
+
+/* View More on GitHub animated folder button */
+.github-folder-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  height: 46px;
+  padding: 0 1.25rem;
+  border-radius: 0.625rem;
+  border: 1px solid rgba(99, 102, 241, 0.3);
+  background: #272945;
+  gap: 0.625rem;
+  cursor: pointer;
+  text-decoration: none;
+  overflow: hidden;
+  isolation: isolate;
+  box-shadow: 0 4px 14px rgba(99, 102, 241, 0.22);
+  transition:
+    transform 0.3s ease,
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+.github-folder-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(135deg, var(--accent-hover) 0%, var(--accent) 100%);
+  opacity: 1;
+  transition: opacity 0.3s ease;
+  z-index: 0;
+  pointer-events: none;
+}
+.github-folder-btn .folder-container {
+  position: relative;
+  z-index: 1;
+  width: 36px;
+  height: 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  perspective: 220px;
+  flex-shrink: 0;
+}
+.github-folder-btn .file-back {
+  z-index: 1;
+  width: 82%;
+  height: auto;
+  display: block;
+}
+.github-folder-btn .file-page {
+  width: 50%;
+  height: auto;
+  position: absolute;
+  bottom: 2px;
+  z-index: 2;
+  transition: transform 0.3s ease-out;
+}
+.github-folder-btn .file-front {
+  width: 88%;
+  height: auto;
+  position: absolute;
+  bottom: 0;
+  z-index: 3;
+  opacity: 0.96;
+  transform-origin: bottom;
+  transition: transform 0.3s ease-out;
+}
+.github-folder-btn .github-folder-text {
+  position: relative;
+  z-index: 1;
+  color: #ffffff;
+  font-family: "Inter", sans-serif;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+.github-folder-btn:hover,
+.github-folder-btn:focus-visible {
+  border-color: rgba(99, 102, 241, 0.55);
+  box-shadow: 0 8px 22px rgba(99, 102, 241, 0.3);
+  transform: translateY(-1px);
+  outline: none;
+}
+.github-folder-btn:hover::before,
+.github-folder-btn:focus-visible::before {
+  opacity: 0;
+}
+.github-folder-btn:hover .file-page,
+.github-folder-btn:focus-visible .file-page {
+  transform: translateY(-5px);
+}
+.github-folder-btn:hover .file-front,
+.github-folder-btn:focus-visible .file-front {
+  transform: rotateX(30deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .github-folder-btn,
+  .github-folder-btn::before,
+  .github-folder-btn .file-page,
+  .github-folder-btn .file-front {
+    transition-duration: 0.01ms;
+  }
 }
 .more-inner {
   text-align: center;
